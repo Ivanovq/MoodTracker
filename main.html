@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МоодТрекер — HBSC Проект</title>
+    <style>
+        :root {
+            --purple: #7F77DD;
+            --purple-light: #EEEDFE;
+            --purple-dark: #534AB7;
+            --purple-deep: #3C3489;
+            --text: #1a1a2e;
+            --text-muted: #6b6b8a;
+            --bg: #f8f7ff;
+            --surface: #ffffff;
+            --border: rgba(127,119,221,0.15);
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* NAV */
+        nav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--purple-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo span { font-size: 22px; }
+        .nav-badge {
+            font-size: 11px;
+            background: var(--purple-light);
+            color: var(--purple-dark);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .nav-links { display: flex; gap: 1.5rem; }
+        .nav-links a {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color .15s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--purple-dark); font-weight: 500; }
+
+        /* PAGES */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(135deg, #f0eeff 0%, #e8f4fd 100%);
+            padding: 4rem 2rem 3rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .hero-tag {
+            display: inline-block;
+            font-size: 12px;
+            background: var(--purple-light);
+            color: var(--purple-dark);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.15;
+            margin-bottom: .75rem;
+        }
+        .hero h1 em { color: var(--purple); font-style: normal; }
+        .hero p {
+            font-size: 17px;
+            color: var(--text-muted);
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+        .hero-btn {
+            display: inline-block;
+            background: var(--purple);
+            color: #fff;
+            padding: 13px 32px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background .15s, transform .1s;
+            text-decoration: none;
+        }
+        .hero-btn:hover { background: var(--purple-dark); transform: translateY(-1px); }
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-top: 2.5rem;
+            flex-wrap: wrap;
+        }
+        .hstat { text-align: center; }
+        .hstat .num { font-size: 28px; font-weight: 800; color: var(--purple); }
+        .hstat .lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        /* MAIN CONTENT */
+        main { max-width: 700px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+        /* CARD */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title .icon { font-size: 20px; }
+
+        /* MOOD PICKER */
+        .moods {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+        }
+        .mood-btn {
+            flex: 1;
+            padding: 14px 6px 10px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            cursor: pointer;
+            text-align: center;
+            transition: all .15s;
+        }
+        .mood-btn:hover { border-color: var(--purple); background: var(--purple-light); }
+        .mood-btn.active { border-color: var(--purple); background: var(--purple-light); }
+        .mood-btn .me { font-size: 28px; display: block; }
+        .mood-btn .ml { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; font-weight: 500; }
+        .mood-btn.active .ml { color: var(--purple-dark); }
+
+        /* SLIDERS */
+        .slider-group { display: flex; flex-direction: column; gap: 18px; }
+        .sl-row { }
+        .sl-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .sl-label .sl-name { font-weight: 600; color: var(--text); }
+        .sl-label .sl-val {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--purple);
+            background: var(--purple-light);
+            padding: 1px 10px;
+            border-radius: 20px;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0deff;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: var(--purple);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 1px 4px rgba(127,119,221,.4);
+        }
+
+        /* SAVE BTN */
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--purple);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+            margin-top: .25rem;
+        }
+        .save-btn:hover { background: var(--purple-dark); transform: translateY(-1px); }
+        .save-btn:active { transform: scale(.98); }
+
+        /* TIPS */
+        .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .tip {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .tip .ti { font-size: 22px; flex-shrink: 0; }
+        .tip p { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+        .tip strong { color: var(--text); display: block; font-size: 13px; margin-bottom: 2px; }
+
+        /* HISTORY */
+        .entry {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .entry:last-child { border-bottom: none; }
+        .entry .em { font-size: 26px; flex-shrink: 0; }
+        .entry .ei { flex: 1; }
+        .entry .en { font-weight: 600; font-size: 14px; }
+        .entry .em2 { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .entry .ed { font-size: 12px; color: var(--text-muted); text-align: right; }
+        .empty-state { text-align: center; padding: 2rem 1rem; color: var(--text-muted); }
+        .empty-state .es-icon { font-size: 40px; margin-bottom: .5rem; }
+        .empty-state p { font-size: 14px; }
+
+        /* STATS */
+        .stat-bars { display: flex; flex-direction: column; gap: 14px; }
+        .sbar-row { }
+        .sbar-lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .sbar-lbl b { color: var(--text); }
+        .sbar-track { background: #e0deff; border-radius: 4px; height: 10px; overflow: hidden; }
+        .sbar-fill { height: 10px; border-radius: 4px; background: var(--purple); transition: width .5s cubic-bezier(.4,0,.2,1); }
+
+        /* SUCCESS TOAST */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--purple-dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+            z-index: 999;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* ABOUT PAGE */
+        .about-hero {
+            background: linear-gradient(135deg, #f0eeff 0%, #e8f4fd 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .about-hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+        .about-hero p { font-size: 16px; color: var(--text-muted); max-width: 500px; margin: 0 auto; line-height: 1.6; }
+        .about-content { max-width: 700px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+        .about-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .about-card h2 { font-size: 17px; font-weight: 700; margin-bottom: .75rem; color: var(--purple-dark); }
+        .about-card p, .about-card li { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+        .about-card ul { padding-left: 1.25rem; }
+        .about-card li { margin-bottom: 4px; }
+        .hbsc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 1rem; }
+        .hs { background: var(--purple-light); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+        .hs .hn { font-size: 24px; font-weight: 800; color: var(--purple-dark); }
+        .hs .hl { font-size: 12px; color: var(--purple); margin-top: 3px; }
+        .topic-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .75rem; }
+        .chip {
+            background: var(--purple-light);
+            color: var(--purple-dark);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .footer strong { color: var(--purple-dark); }
+
+        @media (max-width: 500px) {
+            .moods { gap: 5px; }
+            .mood-btn .me { font-size: 22px; }
+            .tips-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.8rem; }
+            nav { padding: 0 1rem; }
+            .hero { padding: 3rem 1rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo"><span>🧠</span> МоодТрекер</div>
+    <div style="display:flex;align-items:center;gap:12px">
+        <div class="nav-links">
+            <a onclick="showPage('home')" class="active" id="nav-home">Почетна</a>
+            <a onclick="showPage('track')" id="nav-track">Трекер</a>
+            <a onclick="showPage('about')" id="nav-about">За проектот</a>
+        </div>
+        <span class="nav-badge">HBSC 2026</span>
+    </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+    <div class="hero">
+        <div class="hero-tag">Ментално здравје · HBSC Студија</div>
+        <h1>Грижи се за<br><em>своето расположение</em></h1>
+        <p>Апликација инспирирана од HBSC истражувањето за здравјето на младите. Следи ги своите емоции, стресот и навиките секој ден.</p>
+        <button class="hero-btn" onclick="showPage('track')">Започни сега →</button>
+        <div class="hero-stats">
+            <div class="hstat"><div class="num">11–15</div><div class="lbl">Возраст на целна група</div></div>
+            <div class="hstat"><div class="num">51</div><div class="lbl">Земји во HBSC</div></div>
+            <div class="hstat"><div class="num">4</div><div class="lbl">Области на следење</div></div>
+        </div>
+    </div>
+
+    <main>
+        <div class="card">
+            <div class="card-title"><span class="icon">📊</span> Зошто е ова важно?</div>
+            <p style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1rem">
+                Според HBSC студијата, голем процент млади во Македонија пријавуваат висок стрес, проблеми со спиење и ниска физичка активност. Оваа апликација помага да ги препознаеш своите обрасци и да преземеш акција.
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+                <div style="background:var(--purple-light);border-radius:var(--radius-sm);padding:12px;text-align:center">
+                    <div style="font-size:22px;font-weight:800;color:var(--purple-dark)">42%</div>
+                    <div style="font-size:11px;color:var(--purple);margin-top:3px">млади под стрес</div>
+                </div>
+                <div style="background:#e8f8f0;border-radius:var(--radius-sm);padding:12px;text-align:center">
+                    <div style="font-size:22px;font-weight:800;color:#0f6e56">35%</div>
+                    <div style="font-size:11px;color:#1d9e75;margin-top:3px">неактивни физички</div>
+                </div>
+                <div style="background:#faeeda;border-radius:var(--radius-sm);padding:12px;text-align:center">
+                    <div style="font-size:22px;font-weight:800;color:#854f0b">28%</div>
+                    <div style="font-size:11px;color:#ba7517;margin-top:3px">со проблеми со сон</div>
+                </div>
+                <div style="background:#fbeaf0;border-radius:var(--radius-sm);padding:12px;text-align:center">
+                    <div style="font-size:22px;font-weight:800;color:#993556">19%</div>
+                    <div style="font-size:11px;color:#d4537e;margin-top:3px">со искуство на булинг</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span class="icon">✨</span> Што можеш да следиш?</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div class="tip"><span class="ti">😊</span><div><strong>Расположение</strong><p>5 нивоа, секој ден</p></div></div>
+                <div class="tip"><span class="ti">😰</span><div><strong>Стрес</strong><p>Скала 1–10</p></div></div>
+                <div class="tip"><span class="ti">⚡</span><div><strong>Енергија</strong><p>Следи ги твоите нивоа</p></div></div>
+                <div class="tip"><span class="ti">🌙</span><div><strong>Сон</strong><p>Часови на одмор</p></div></div>
+            </div>
+        </div>
+
+        <div style="text-align:center;margin-top:1rem">
+            <button class="save-btn" style="max-width:300px" onclick="showPage('track')">Отвори го Трекерот →</button>
+        </div>
+    </main>
+</div>
+
+<!-- TRACK PAGE -->
+<div class="page" id="page-track">
+    <main>
+        <div class="card">
+            <div class="card-title"><span class="icon">🙂</span> Како се чувствуваш денес?</div>
+            <div class="moods">
+                <button class="mood-btn" onclick="selectMood(this,'😄','Одлично',5)"><span class="me">😄</span><span class="ml">Одлично</span></button>
+                <button class="mood-btn" onclick="selectMood(this,'🙂','Добро',4)"><span class="me">🙂</span><span class="ml">Добро</span></button>
+                <button class="mood-btn" onclick="selectMood(this,'😐','Така-така',3)"><span class="me">😐</span><span class="ml">Така-така</span></button>
+                <button class="mood-btn" onclick="selectMood(this,'😟','Лошо',2)"><span class="me">😟</span><span class="ml">Лошо</span></button>
+                <button class="mood-btn" onclick="selectMood(this,'😢','Многу лошо',1)"><span class="me">😢</span><span class="ml">Многу лошо</span></button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span class="icon">📏</span> Денешни нивоа</div>
+            <div class="slider-group">
+                <div class="sl-row">
+                    <div class="sl-label">
+                        <span class="sl-name">😰 Стрес</span>
+                        <span class="sl-val" id="sv">5/10</span>
+                    </div>
+                    <input type="range" min="1" max="10" value="5" step="1" id="stress" oninput="document.getElementById('sv').textContent=this.value+'/10'">
+                </div>
+                <div class="sl-row">
+                    <div class="sl-label">
+                        <span class="sl-name">⚡ Енергија</span>
+                        <span class="sl-val" id="ev">5/10</span>
+                    </div>
+                    <input type="range" min="1" max="10" value="5" step="1" id="energy" oninput="document.getElementById('ev').textContent=this.value+'/10'">
+                </div>
+                <div class="sl-row">
+                    <div class="sl-label">
+                        <span class="sl-name">🌙 Сон</span>
+                        <span class="sl-val" id="slv">8ч</span>
+                    </div>
+                    <input type="range" min="4" max="12" value="8" step="1" id="sleep" oninput="document.getElementById('slv').textContent=this.value+'ч'">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span class="icon">💡</span> Совети за денес</div>
+            <div class="tips-grid">
+                <div class="tip"><span class="ti">🏃</span><div><strong>Движи се</strong><p>30 мин физичка активност го намалува стресот</p></div></div>
+                <div class="tip"><span class="ti">🌙</span><div><strong>Спиј доволно</strong><p>8–9 часа е оптимално за твојата возраст</p></div></div>
+                <div class="tip"><span class="ti">👥</span><div><strong>Разговарај</strong><p>Поврзи се со некој близок денес</p></div></div>
+                <div class="tip"><span class="ti">📵</span><div><strong>Пауза од екрани</strong><p>1 час офлајн за подобро расположение</p></div></div>
+                <div class="tip"><span class="ti">🌬️</span><div><strong>Дишење</strong><p>4-7-8 техника: вдиши, задржи, издиши</p></div></div>
+                <div class="tip"><span class="ti">🥗</span><div><strong>Здрава исхрана</strong><p>Јади воќе и зеленчук, пиј вода</p></div></div>
+            </div>
+        </div>
+
+        <button class="save-btn" onclick="logEntry()">✓ Зачувај денешен запис</button>
+
+        <div class="card" style="margin-top:1.25rem">
+            <div class="card-title"><span class="icon">📅</span> Мои записи</div>
+            <div id="history"><div class="empty-state"><div class="es-icon">📝</div><p>Нема записи уште.<br>Зачувај го твојот прв!</p></div></div>
+        </div>
+
+        <div class="card" id="statsCard" style="display:none">
+            <div class="card-title"><span class="icon">📈</span> Просек за последните записи</div>
+            <div class="stat-bars" id="bars"></div>
+        </div>
+    </main>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+    <div class="about-hero">
+        <h1>🌍 За HBSC Студијата</h1>
+        <p>Health Behaviour in School-aged Children — меѓународно истражување за здравјето и добросостојбата на младите</p>
+    </div>
+    <div class="about-content">
+        <div class="about-card">
+            <h2>Што е HBSC?</h2>
+            <p>HBSC (Health Behaviour in School-aged Children) е меѓународна студија поддржана од СЗО која истражува здравствени навики, однесување и добросостојба на млади на возраст од 11, 13 и 15 години. Се спроведува на секои 4 години во повеќе од 50 земји.</p>
+            <div class="hbsc-stats">
+                <div class="hs"><div class="hn">50+</div><div class="hl">земји учесници</div></div>
+                <div class="hs"><div class="hn">280k+</div><div class="hl">испитаници</div></div>
+                <div class="hs"><div class="hn">1983</div><div class="hl">основана студијата</div></div>
+                <div class="hs"><div class="hn">4 год.</div><div class="hl">циклус на мерење</div></div>
+            </div>
+        </div>
+
+        <div class="about-card">
+            <h2>Теми кои ги покрива</h2>
+            <div class="topic-chips">
+                <span class="chip">Ментално здравје</span>
+                <span class="chip">Стрес и анксиозност</span>
+                <span class="chip">Физичка активност</span>
+                <span class="chip">Спиење</span>
+                <span class="chip">Исхрана</span>
+                <span class="chip">Дигитална благосостојба</span>
+                <span class="chip">Булинг</span>
+                <span class="chip">Односи со врсници</span>
+                <span class="chip">Самодоверба</span>
+                <span class="chip">Училишен стрес</span>
+                <span class="chip">Социјална поддршка</span>
+                <span class="chip">Осаменост</span>
+            </div>
+        </div>
+
+        <div class="about-card">
+            <h2>За оваа апликација</h2>
+            <p style="margin-bottom:.75rem">МоодТрекер е дигитално решение развиено во рамки на предметот ПНУВ, инспирирано од наодите на HBSC студијата. Апликацијата:</p>
+            <ul>
+                <li>Адресира ментално здравје и стрес кај млади</li>
+                <li>Промовира здрави навики (сон, физичка активност)</li>
+                <li>Поттикнува секојдневна рефлексија и самосвест</li>
+                <li>Е интерактивна и прилагодена за младинска публика</li>
+            </ul>
+        </div>
+
+        <div class="about-card">
+            <h2>Корисни линкови</h2>
+            <ul>
+                <li style="margin-bottom:8px"><a href="https://hbsc.org" target="_blank" style="color:var(--purple-dark)">HBSC International Study →</a></li>
+                <li><a href="https://mkhbsc.mk" target="_blank" style="color:var(--purple-dark)">MK HBSC Platform →</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    Изработено за предмет <strong>ПНУВ</strong> · Инспирирано од <strong>HBSC студијата</strong> · 2026
+</div>
+
+<div class="toast" id="toast">✓ Записот е зачуван!</div>
+
+<script>
+    let selectedMood = null;
+    const entries = JSON.parse(localStorage.getItem('moodEntries') || '[]');
+
+    function showPage(name) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+        document.getElementById('page-' + name).classList.add('active');
+        document.getElementById('nav-' + name).classList.add('active');
+        window.scrollTo(0, 0);
+        if (name === 'track') { renderHistory(); renderStats(); }
+    }
+
+    function selectMood(btn, emoji, label, val) {
+        document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMood = { emoji, label, val };
+    }
+
+    function logEntry() {
+        if (!selectedMood) { alert('Избери расположение прво!'); return; }
+        const days = ['Нед', 'Пон', 'Вто', 'Сре', 'Чет', 'Пет', 'Саб'];
+        const now = new Date();
+        entries.unshift({
+            emoji: selectedMood.emoji,
+            label: selectedMood.label,
+            val: selectedMood.val,
+            stress: parseInt(document.getElementById('stress').value),
+            energy: parseInt(document.getElementById('energy').value),
+            sleep: parseInt(document.getElementById('sleep').value),
+            day: days[now.getDay()],
+            time: now.toLocaleTimeString('mk', { hour: '2-digit', minute: '2-digit' }),
+            date: now.toLocaleDateString('mk')
+        });
+        if (entries.length > 30) entries.pop();
+        localStorage.setItem('moodEntries', JSON.stringify(entries));
+        renderHistory();
+        renderStats();
+        document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+        selectedMood = null;
+        document.getElementById('stress').value = 5; document.getElementById('sv').textContent = '5/10';
+        document.getElementById('energy').value = 5; document.getElementById('ev').textContent = '5/10';
+        document.getElementById('sleep').value = 8; document.getElementById('slv').textContent = '8ч';
+        showToast();
+    }
+
+    function showToast() {
+        const t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function renderHistory() {
+        const h = document.getElementById('history');
+        if (!entries.length) {
+            h.innerHTML = '<div class="empty-state"><div class="es-icon">📝</div><p>Нема записи уште.<br>Зачувај го твојот прв!</p></div>';
+            return;
+        }
+        h.innerHTML = entries.slice(0, 7).map(e =>
+            `<div class="entry">
+        <span class="em">${e.emoji}</span>
+        <div class="ei">
+          <div class="en">${e.label}</div>
+          <div class="em2">Стрес ${e.stress}/10 · Енергија ${e.energy}/10 · Сон ${e.sleep}ч</div>
+        </div>
+        <div class="ed">${e.day}<br>${e.time}</div>
+      </div>`
+        ).join('');
+    }
+
+    function renderStats() {
+        const sc = document.getElementById('statsCard');
+        if (entries.length < 2) { sc.style.display = 'none'; return; }
+        sc.style.display = 'block';
+        const avg = arr => Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+        const moodAvg = avg(entries.map(e => e.val));
+        const stressAvg = avg(entries.map(e => e.stress));
+        const energyAvg = avg(entries.map(e => e.energy));
+        const sleepAvg = avg(entries.map(e => e.sleep));
+        document.getElementById('bars').innerHTML = [
+            bar('😊 Расположение (просек)', moodAvg, 5, 5),
+            bar('😰 Стрес (просек)', stressAvg, 10, 10),
+            bar('⚡ Енергија (просек)', energyAvg, 10, 10),
+            bar('🌙 Сон (просек, часови)', sleepAvg, 12, 12)
+        ].join('');
+    }
+
+    function bar(label, val, max, denom) {
+        const pct = Math.round(val / max * 100);
+        return `<div class="sbar-row">
+      <div class="sbar-lbl"><span>${label}</span><b>${val}/${denom}</b></div>
+      <div class="sbar-track"><div class="sbar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+    }
+</script>
+</body>
+</html>
